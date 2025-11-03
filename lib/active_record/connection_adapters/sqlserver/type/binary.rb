@@ -9,6 +9,14 @@ module ActiveRecord
             :binary_basic
           end
 
+          def cast_value(value)
+            if value.class.to_s == 'String' and !value.frozen?
+              value.force_encoding(Encoding::BINARY) =~ /[^[:xdigit:]]/ ? value : [value].pack('H*')
+            else
+              value
+            end
+          end
+
           def sqlserver_type
             "binary".yield_self do |type|
               type += "(#{limit})" if limit
